@@ -130,22 +130,55 @@ public final class EconomyStatsHook {
     }
 
     private static String resolveCaller() {
+        ClassLoader ownLoader;
+        try {
+            ownLoader = EconomyStatsHook.class.getClassLoader();
+        } catch (Throwable t) {
+            ownLoader = null;
+        }
         StackTraceElement[] st = Thread.currentThread().getStackTrace();
         for (int i = 2; i < st.length; i++) {
             String cls = st[i].getClassName();
-            if (cls.startsWith("com.earth2me.essentials")
-                    || cls.startsWith("net.ess3")
-                    || cls.startsWith("ru.minecraft.javaEconomyStats")
-                    || cls.startsWith("java.")
-                    || cls.startsWith("jdk.")
-                    || cls.startsWith("sun.")
-                    || cls.startsWith("org.bukkit")
-                    || cls.startsWith("io.papermc")) {
+            if (isInternalFrame(cls)) {
                 continue;
             }
-            return cls;
+            String owner = cls.contains("$$Lambda") ? cls.substring(0, cls.indexOf("$$Lambda")) : cls;
+            try {
+                Class<?> c = Class.forName(owner);
+                ClassLoader cl = c.getClassLoader();
+                if (ownLoader != null && cl == ownLoader) {
+                    continue;
+                }
+                String clName = cl.getClass().getName();
+                if (clName.contains("JavaPluginLoader") || clName.contains("PluginClassLoader")) {
+                    String[] parts = owner.split("\\.");
+                    return parts.length >= 3 ? parts[0] + "." + parts[1] + "." + parts[2] : owner;
+                }
+            } catch (Throwable ignored) {
+            }
+            return "";
         }
         return "";
+    }
+
+    private static boolean isInternalFrame(String cls) {
+        return cls.startsWith("com.earth2me.essentials")
+                || cls.startsWith("net.ess3")
+                || cls.startsWith("ru.minecraft.javaEconomyStats")
+                || cls.startsWith("com.mojang.")
+                || cls.startsWith("net.minecraft")
+                || cls.startsWith("net.md_5.bungee")
+                || cls.startsWith("java.")
+                || cls.startsWith("jdk.")
+                || cls.startsWith("sun.")
+                || cls.startsWith("org.bukkit")
+                || cls.startsWith("io.papermc")
+                || cls.startsWith("org.inventivetalent")
+                || cls.startsWith("org.apache")
+                || cls.startsWith("com.google")
+                || cls.startsWith("org.yaml")
+                || cls.startsWith("org.json")
+                || cls.startsWith("co.aikar");
     }
 
     private static void record(final UUID target, final double amount, final boolean deposit, final double before,

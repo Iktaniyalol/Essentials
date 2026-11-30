@@ -11,11 +11,9 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -44,7 +42,7 @@ class EssentialsSpawnPlayerListener implements Listener {
             final Location home;
 
             Location respawnLocation = null;
-            if (ess.getSettings().isRespawnAtBed() &&
+            if (ess.getSettings().isRespawnAtBed() && (event.isBedSpawn() || event.isAnchorSpawn()) &&
                     (!VersionUtil.getServerBukkitVersion().isHigherThanOrEqualTo(VersionUtil.v1_16_1_R01) ||
                     (!event.isAnchorSpawn() || ess.getSettings().isRespawnAtAnchor()))) {
                 // cannot nuke this sync load due to the event being sync so it would hand either way
@@ -52,6 +50,13 @@ class EssentialsSpawnPlayerListener implements Listener {
                     respawnLocation = user.getBase().getRespawnLocation();
                 } else { // For versions prior to 1.20.4.
                     respawnLocation = user.getBase().getBedSpawnLocation();
+                }
+            }
+
+            if (respawnLocation == null) {
+                final Location stored = user.getBase().getRespawnLocation();
+                if (stored != null && !isWorldSpawn(stored)) {
+                    respawnLocation = stored;
                 }
             }
 
@@ -70,6 +75,13 @@ class EssentialsSpawnPlayerListener implements Listener {
         if (spawn != null) {
             event.setRespawnLocation(spawn);
         }
+    }
+
+    private static boolean isWorldSpawn(final Location stored) {
+        final Location worldSpawn = stored.getWorld().getSpawnLocation();
+        return stored.getBlockX() == worldSpawn.getBlockX()
+                && stored.getBlockY() == worldSpawn.getBlockY()
+                && stored.getBlockZ() == worldSpawn.getBlockZ();
     }
 
     void onUserDataLoad(final AsyncUserDataLoadEvent event) {

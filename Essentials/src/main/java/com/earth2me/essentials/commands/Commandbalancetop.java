@@ -64,7 +64,7 @@ public class Commandbalancetop extends EssentialsCommand {
             }
         }
 
-        if (!force && ess.getBalanceTop().getCacheAge() > System.currentTimeMillis() - CACHETIME) {
+        if (!force && !cache.getLines().isEmpty() && ess.getBalanceTop().getCacheAge() > System.currentTimeMillis() - CACHETIME) {
             outputCache(sender, page);
             return;
         }
@@ -110,7 +110,7 @@ public class Commandbalancetop extends EssentialsCommand {
                 return;
             }
 
-            final boolean fresh = force || ess.getBalanceTop().isCacheLocked() || ess.getBalanceTop().getCacheAge() <= System.currentTimeMillis() - CACHETIME;
+            final boolean fresh = force || cache.getLines().isEmpty() || ess.getBalanceTop().isCacheLocked() || ess.getBalanceTop().getCacheAge() <= System.currentTimeMillis() - CACHETIME;
             final CompletableFuture<Void> future = fresh ? ess.getBalanceTop().calculateBalanceTopMapAsync() : CompletableFuture.completedFuture(null);
             future.thenRun(() -> {
                 if (fresh) {

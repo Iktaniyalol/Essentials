@@ -45,26 +45,14 @@ public abstract class EssentialsCommand implements IEssentialsCommand {
     private static final Pattern ARGUMENT_PATTERN = Pattern.compile("([ :>])(([\\[<])[A-Za-z |]+[>\\]])");
 
     private final transient String name;
-    private final transient Map<String, String> usageStrings = new LinkedHashMap<>();
     protected transient IEssentials ess;
     protected transient IEssentialsModule module;
 
     protected EssentialsCommand(final String name) {
         this.name = name;
-        int i = 1;
-        try {
-            // This is not actually infinite, it will throw an unchecked exception if a resource key is missing
-            //noinspection InfiniteLoopStatement
-            while (true) {
-                final String baseKey = name + "CommandUsage" + i;
-                addUsageString(tlLiteral(baseKey), baseKey + "Description");
-                i++;
-            }
-        } catch (MissingResourceException ignored) {
-        }
     }
 
-    private void addUsageString(final String usage, final String description) {
+    private void addUsageString(final Map<String, String> usageStrings, final String usage, final String description) {
         final StringBuffer buffer = new StringBuffer();
         final Matcher matcher = ARGUMENT_PATTERN.matcher(usage);
         while (matcher.find()) {
@@ -77,6 +65,18 @@ public abstract class EssentialsCommand implements IEssentialsCommand {
 
     @Override
     public Map<String, String> getUsageStrings() {
+        final Map<String, String> usageStrings = new LinkedHashMap<>();
+        int i = 1;
+        try {
+            // This is not actually infinite, it will throw an unchecked exception if a resource key is missing
+            //noinspection InfiniteLoopStatement
+            while (true) {
+                final String baseKey = name + "CommandUsage" + i;
+                addUsageString(usageStrings, tlLiteral(baseKey), baseKey + "Description");
+                i++;
+            }
+        } catch (MissingResourceException ignored) {
+        }
         return usageStrings;
     }
 

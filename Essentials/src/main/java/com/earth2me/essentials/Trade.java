@@ -315,6 +315,9 @@ public class Trade {
                 return;
             }
             user.takeMoney(getMoney());
+            if (command == null && fullCommand != null) {
+                EconomyStatsHook.onCommandCost(user, fullCommand.split(" ")[0], getMoney());
+            }
         }
         if (getItemStack() != null) {
             if (ess.getSettings().isDebug()) {

@@ -8,6 +8,11 @@ import com.earth2me.essentials.utils.CommonPlaceholders;
 import com.earth2me.essentials.utils.DateUtil;
 import com.earth2me.essentials.utils.EnumUtil;
 import com.earth2me.essentials.utils.NumberUtil;
+import net.luckperms.api.LuckPerms;
+import net.luckperms.api.LuckPermsProvider;
+import net.luckperms.api.model.group.Group;
+import net.luckperms.api.node.Node;
+import net.luckperms.api.node.types.DisplayNameNode;
 import org.bukkit.Server;
 import org.bukkit.Statistic;
 
@@ -35,6 +40,10 @@ public class Commandwhois extends EssentialsCommand {
         sender.sendTl("whoisTop", user.getName());
         user.setDisplayNick();
         sender.sendTl("whoisNick", user.getDisplayName());
+        final String priv = privDisplay(user);
+        if (priv != null) {
+            sender.sendTl("whoisPrivilege", AdventureUtil.parsed(priv));
+        }
         sender.sendTl("whoisUuid", user.getBase().getUniqueId().toString());
         sender.sendTl("whoisHealth", user.getBase().getHealth());
         sender.sendTl("whoisHunger", user.getBase().getFoodLevel(), user.getBase().getSaturation());
@@ -72,6 +81,35 @@ public class Commandwhois extends EssentialsCommand {
             sender.sendTl("whoisMutedReason", AdventureUtil.parsed(user.isMuted() ? muteTimeout > 0 ? DateUtil.formatDateDiff(muteTimeout) : sender.tl("true") : sender.tl("false")),
                 user.getMuteReason());
         }
+    }
+
+    private String privDisplay(final User user) {
+        final String gid = user.getGroup();
+        if (gid == null || gid.isEmpty()) {
+            return null;
+        }
+        String displayname = null;
+        try {
+            final LuckPerms lp = LuckPermsProvider.get();
+            final Group group = lp.getGroupManager().getGroup(gid);
+            if (group != null) {
+                for (final Node node : group.getNodes()) {
+                    if (node instanceof DisplayNameNode) {
+                        final String dn = ((DisplayNameNode) node).getDisplayName();
+                        if (dn != null && !dn.isEmpty()) {
+                            displayname = dn;
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch (final IllegalStateException ignored) {
+            displayname = null;
+        }
+        if (displayname != null) {
+            return displayname;
+        }
+        return gid.substring(0, 1).toUpperCase(Locale.ENGLISH) + gid.substring(1);
     }
 
     @Override

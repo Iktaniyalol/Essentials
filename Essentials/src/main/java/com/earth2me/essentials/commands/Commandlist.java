@@ -1,8 +1,10 @@
 package com.earth2me.essentials.commands;
 
 import com.earth2me.essentials.CommandSource;
+import com.earth2me.essentials.IUser;
 import com.earth2me.essentials.PlayerList;
 import com.earth2me.essentials.User;
+import net.ess3.api.TranslatableException;
 import org.bukkit.Server;
 
 import java.util.ArrayList;
@@ -27,6 +29,12 @@ public class Commandlist extends EssentialsCommand {
         final Map<String, List<User>> playerList = PlayerList.getPlayerLists(ess, user, showHidden);
 
         if (args.length > 0) {
+            final boolean otherGroupsAllowed = args[0].equalsIgnoreCase("default")
+                || user == null
+                || user.isAuthorized("essentials.list.group");
+            if (!otherGroupsAllowed) {
+                throw new TranslatableException("groupDoesNotExist");
+            }
             sender.sendComponent(ess.getAdventureFacet().deserializeMiniMessage(PlayerList.listGroupUsers(ess, playerList, args[0].toLowerCase())));
         } else {
             sendGroupedList(sender, commandLabel, playerList);
@@ -43,6 +51,10 @@ public class Commandlist extends EssentialsCommand {
     @Override
     protected List<String> getTabCompleteOptions(final Server server, final CommandSource sender, final String commandLabel, final String[] args) {
         if (args.length == 1) {
+            final IUser user = sender.getUser();
+            if (user != null && !user.isAuthorized("essentials.list.group")) {
+                return Collections.emptyList();
+            }
             return new ArrayList<>(PlayerList.getPlayerLists(ess, sender.getUser(), false).keySet());
         } else {
             return Collections.emptyList();

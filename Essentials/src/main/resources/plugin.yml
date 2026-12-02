@@ -751,6 +751,8 @@ permissions:
     description: Allows access to the /list command
   essentials.list.hidden:
     description: Allow access to view hidden players in the /list command
+  essentials.list.group:
+    description: Allow access to /list <group> and group name tab-completion
   essentials.me:
     description: Allows access to the /me command
   essentials.more:

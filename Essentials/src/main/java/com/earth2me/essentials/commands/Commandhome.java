@@ -12,6 +12,7 @@ import org.bukkit.Location;
 import org.bukkit.Server;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -86,11 +87,17 @@ public class Commandhome extends EssentialsCommand {
                                 user.getAsyncTeleport().teleport(finalPlayer.getWorld().getSpawnLocation(), charge, TeleportCause.COMMAND, getNewExceptionFuture(user.getSource(), commandLabel));
                             }
                         }
+                    } else if (bed != null && user.isAuthorized("essentials.home.bed")) {
+                        sendBedHomesList(user, finalPlayer);
                     } else {
                         showError(user.getBase(), new TranslatableException("noHomeSetPlayer"), commandLabel);
                     }
                 } else if (homes.isEmpty() || !finalPlayer.hasValidHomes()) {
-                    showError(user.getBase(), new TranslatableException("noHomeSetPlayer"), commandLabel);
+                    if (homes.isEmpty() && bed != null && user.isAuthorized("essentials.home.bed")) {
+                        sendBedHomesList(user, finalPlayer);
+                    } else {
+                        showError(user.getBase(), new TranslatableException("noHomeSetPlayer"), commandLabel);
+                    }
                 } else {
                     final int count = homes.size();
                     if (user.isAuthorized("essentials.home.bed")) {
@@ -120,6 +127,12 @@ public class Commandhome extends EssentialsCommand {
             return "*";
         }
         return Integer.toString(ess.getSettings().getHomeLimit(player));
+    }
+
+    private void sendBedHomesList(final User user, final User target) {
+        final List<String> bedHomes = new ArrayList<>();
+        bedHomes.add(user.playerTl("bed"));
+        user.sendTl("homes", AdventureUtil.parsed(StringUtil.joinList(bedHomes)), 0, getHomeLimit(target));
     }
 
     private void goHome(final User user, final User player, final String home, final Trade charge, final CompletableFuture<Boolean> future) throws Exception {

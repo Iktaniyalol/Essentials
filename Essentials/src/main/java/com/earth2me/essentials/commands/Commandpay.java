@@ -84,7 +84,7 @@ public class Commandpay extends EssentialsLoopCommand {
                 user.getConfirmingPayments().remove(player);
                 Trade.log("Command", "Pay", "Player", user.getName(), new Trade(amount, ess), player.getName(), new Trade(amount, ess), user.getLocation(), user.getMoney(), ess);
             } catch (final MaxMoneyException ex) {
-                user.sendTl("maxMoney");
+                ess.showError(user.getSource(), ex, commandLabel);
                 try {
                     user.setMoney(user.getMoney().add(amount));
                 } catch (final MaxMoneyException ignored) {

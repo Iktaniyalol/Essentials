@@ -6,4 +6,8 @@ public class WarpNotFoundException extends TranslatableException {
     public WarpNotFoundException() {
         super("warpNotExist");
     }
+
+    public WarpNotFoundException(final String warp) {
+        super("warpNotExist", warp);
+    }
 }

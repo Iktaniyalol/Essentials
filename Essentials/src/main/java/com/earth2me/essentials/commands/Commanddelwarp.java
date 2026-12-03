@@ -53,7 +53,7 @@ public class Commanddelwarp extends EssentialsCommand {
             ess.getWarps().removeWarp(args[0]);
             sender.sendTl("deleteWarp", args[0]);
         } else {
-            throw new TranslatableException("warpNotExist");
+            throw new TranslatableException("warpNotExist", args[0]);
         }
     }
 
